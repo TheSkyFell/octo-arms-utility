@@ -1,0 +1,47 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+issueTrackerURL="https://github.com/TheSkyFell/octo-arms-utility/issues"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+displayURL="https://github.com/TheSkyFell/octo-arms-utility"
+authors="${mod_authors}"
+credits="An unofficial add-on for Create: Octo Arms by SenDeliver. Made for the Create: Mint & Machine modpack"
+description='''
+Two things for Create: Octo Arms' Tentacle Rigs. A worn Rig refills its Air from your other air sources: backtanks in armor or accessory slots, and the Pressurized Air upgrades of worn Sophisticated Backpacks (Sophisticated Air Tank). And the Schematic Arm, a module you fit to a Rig: hold a deployed Create schematic and press the Build key (Ctrl + B), and the Rig builds it block by block within its Reach, from your inventory and backpacks (nearby containers if the server allows it).
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="${neo_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="create"
+    type="required"
+    versionRange="[6.0.10,6.1)"
+    ordering="AFTER"
+    side="BOTH"
+
+# Built against Octo Arms 1.8; 2.0 (in beta) is untested
+[[dependencies.${mod_id}]]
+    modId="tentaworks"
+    type="required"
+    versionRange="[1.8.0,2)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[accessTransformers]]
+file="META-INF/accesstransformer.cfg"

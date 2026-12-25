@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S ",
+    "PAP",
+    " C "
+  ],
+  "key": {
+    "S": { "item": "create:schematic_and_quill" },
+    "P": { "item": "create:precision_mechanism" },
+    "A": { "item": "create:mechanical_arm" },
+    "C": { "item": "create:brass_casing" }
+  },
+  "result": {
+    "id": "octo_arms_utility:schematic_arm",
+    "count": 1
+  }
+}

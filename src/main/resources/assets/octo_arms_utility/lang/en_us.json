@@ -1,0 +1,38 @@
+{
+  "item.octo_arms_utility.schematic_arm": "Schematic Arm",
+  "item.octo_arms_utility.schematic_arm.tooltip.fit": "Craft it with a Tentacle Rig to fit it (craft the Rig alone to take it off)",
+  "item.octo_arms_utility.schematic_arm.tooltip.use": "Wearing the Rig, hold a deployed schematic and press %s: the Rig builds it",
+  "item.octo_arms_utility.rig.fitted": "Schematic Arm fitted",
+
+  "key.categories.octo_arms_utility": "Octo Arms Utility",
+  "key.octo_arms_utility.build": "Schematic Arm: build / stop",
+
+  "octo_arms_utility.build.started": "Schematic Arm: building %s blocks",
+  "octo_arms_utility.build.stopped": "Schematic Arm stopped.",
+  "octo_arms_utility.build.finished": "Schematic built.",
+  "octo_arms_utility.build.disabled": "Schematic Arms are switched off on this server",
+  "octo_arms_utility.build.no_arm": "Wear a Tentacle Rig with a Schematic Arm fitted",
+  "octo_arms_utility.build.no_schematic": "Hold a deployed schematic in your main hand",
+  "octo_arms_utility.build.no_file": "The server has no copy of this schematic: upload it at a Schematic Table",
+  "octo_arms_utility.build.too_big": "This schematic has %s blocks; a Schematic Arm takes at most %s. Use a Schematicannon",
+  "octo_arms_utility.build.empty": "This schematic has no blocks to place",
+  "octo_arms_utility.build.summary": "Placed %s blocks.",
+  "octo_arms_utility.build.summary.in_the_way": "%s left where other blocks were in the way.",
+  "octo_arms_utility.build.summary.unsupported": "%s need a Schematicannon (belts and the like).",
+  "octo_arms_utility.build.summary.refused": "%s in protected places.",
+
+  "octo_arms_utility.hud.title": "Schematic Arm: %s / %s",
+  "octo_arms_utility.hud.missing": "Short of (%s kinds):",
+  "octo_arms_utility.status.off": "Off",
+  "octo_arms_utility.status.building": "Building",
+  "octo_arms_utility.status.out_of_reach": "Move closer: nothing left within reach",
+  "octo_arms_utility.status.missing": "Waiting for items",
+  "octo_arms_utility.status.waiting": "Waiting: the blocks within reach can't go in yet",
+  "octo_arms_utility.status.no_air": "Out of Air",
+  "octo_arms_utility.status.hold_schematic": "Paused: hold the schematic",
+  "octo_arms_utility.status.no_arm": "Paused: wear the Rig with the Schematic Arm",
+  "octo_arms_utility.status.done": "Done",
+
+  "octo_arms_utility.configuration.refill": "Air refill",
+  "octo_arms_utility.configuration.builder": "Schematic Arm"
+}

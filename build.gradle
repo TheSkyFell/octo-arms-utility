@@ -1,0 +1,138 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = project.mod_version
+group = project.mod_group_id
+
+base {
+    archivesName = "${project.mod_id}-${project.minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neo_version
+
+    // StructureTemplate.palettes, to read a schematic's blocks without a Ponder level (build/Blueprint.java)
+    accessTransformers = files('src/main/resources/META-INF/accesstransformer.cfg')
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        "${project.mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    // Minecraft's classes on the test classpath (plain JUnit, no game: tests must not touch registries)
+    addModdingDependenciesTo(sourceSets.test)
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Stand-ins for the classes of other mods (Create, Octo Arms, Curios, Open Parties and Claims); the real mods
+    // provide them in game. To check the stand-ins, build once against the real jars: -PrealMods=<folder of jars>
+    if (project.hasProperty('realMods')) {
+        compileOnly fileTree(dir: project.property('realMods'), include: '*.jar')
+    } else {
+        compileOnly project(':stubs')
+    }
+    // Tests load classes that name those stand-ins
+    testImplementation project(':stubs')
+
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+// Game tests in a real server with the real mods (Create, Octo Arms, Curios, Sophisticated Backpacks and Air Tank):
+//   ./gradlew runGameTestServer -PrealMods=<folder of those jars> [-PgameTestMods=<folder>]
+// The jars (from gameTestMods if given, else realMods) are copied to run/gametest/mods. Open Parties and Claims
+// can't run in a game test server (it needs the player profile cache). Never part of the mod's jar, and not built
+// without -PrealMods.
+if (project.hasProperty('realMods')) {
+    sourceSets {
+        gametest {
+            compileClasspath += sourceSets.main.output
+            runtimeClasspath += sourceSets.main.output
+        }
+    }
+    configurations {
+        gametestCompileOnly.extendsFrom compileOnly
+    }
+    neoForge {
+        mods {
+            "${project.mod_id}" {
+                sourceSet(sourceSets.gametest)
+            }
+        }
+        runs {
+            gameTestServer {
+                type = 'gameTestServer'
+                sourceSet = sourceSets.gametest
+                gameDirectory = file('run/gametest')
+                systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            }
+        }
+        addModdingDependenciesTo(sourceSets.gametest)
+    }
+    tasks.register('copyGameTestMods', Copy) {
+        from fileTree(dir: project.findProperty('gameTestMods') ?: project.property('realMods'), include: '*.jar')
+        into 'run/gametest/mods'
+        doFirst { delete fileTree(dir: 'run/gametest/mods', include: '*.jar') }
+    }
+    tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn 'copyGameTestMods' }
+}
+
+// Fills ${...} in src/main/templates (neoforge.mods.toml)
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : project.minecraft_version,
+            minecraft_version_range: project.minecraft_version_range,
+            neo_version            : project.neo_version,
+            neo_version_range      : project.neo_version_range,
+            loader_version_range   : project.loader_version_range,
+            mod_id                 : project.mod_id,
+            mod_name               : project.mod_name,
+            mod_license            : project.mod_license,
+            mod_version            : project.mod_version,
+            mod_authors            : project.mod_authors,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xlint:deprecation'
+}
+
+tasks.named('jar', Jar) {
+    manifest {
+        attributes([
+                'Implementation-Title'  : project.mod_name,
+                'Implementation-Version': project.mod_version,
+        ])
+    }
+}

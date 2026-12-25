@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "octo_arms_utility:item/schematic_arm"
+  }
+}
