@@ -4,7 +4,11 @@ import com.mintmachine.octoutility.UtilityConfig;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.content.equipment.armor.BacktankUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -16,11 +20,14 @@ import java.util.Set;
 /**
  * Keeps a worn Rig's Air topped up from the wearer's other Create air sources: backtanks in armor or accessory slots,
  * and the Pressurized Air upgrades of worn Sophisticated Backpacks (Sophisticated Air Tank adds those to Create's list).
- * Runs once a second per player. Air moves 1:1, the emptiest source first, so partly used tanks run out one at a time.
+ * Ars Technica's Pressure thread counts as air without end: while it's worn, Create lists only that piece of armor, which
+ * holds no Air of its own, and every tool that uses it works for free. Runs once a second per player. Air moves 1:1, the emptiest source first, so partly used tanks run out one at a time.
  */
 public final class AirRefill {
     static final int PERIOD = 20;
     private static final String SAT = "sophisticatedairtank";
+    private static final TagKey<Item> AIR_TANKS = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath("create", "pressurized_air_sources"));
 
     private AirRefill() {
     }
@@ -35,6 +42,10 @@ public final class AirRefill {
         int max = BacktankUtil.maxAir(rig);
         if (air >= max) return;
 
+        if (UtilityConfig.get(UtilityConfig.REFILL_FROM_PRESSURE_THREAD) && hasEndlessAir(player, rig)) {
+            rig.set(AllDataComponents.BACKTANK_AIR, Math.min(max, air + UtilityConfig.get(UtilityConfig.REFILL_PER_SECOND)));
+            return;
+        }
         List<ItemStack> sources = sources(player, rig);
         if (sources.isEmpty()) return;
         int[] have = new int[sources.size()];
@@ -49,6 +60,22 @@ public final class AirRefill {
             moved += take[i];
         }
         if (moved > 0) rig.set(AllDataComponents.BACKTANK_AIR, air + moved);
+    }
+
+    /**
+     * Create only lists tanks that hold Air. A worn piece that is listed without any, and is no tank, is one that another
+     * mod gives air to without counting it (Ars Technica's Pressure thread).
+     */
+    private static boolean hasEndlessAir(ServerPlayer player, ItemStack rig) {
+        for (ItemStack s : BacktankUtil.getAllWithAir(player)) {
+            if (s != rig && !s.isEmpty() && !RigAccess.isRig(s) && !s.is(AIR_TANKS) && !isBackpackUpgrade(s)
+                    && BacktankUtil.getAir(s) <= 0) return true;
+        }
+        return false;
+    }
+
+    private static boolean isBackpackUpgrade(ItemStack stack) {
+        return SAT.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace());
     }
 
     /**
@@ -77,8 +104,7 @@ public final class AirRefill {
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack s : BacktankUtil.getAllWithAir(player)) {
             if (s.isEmpty() || RigAccess.isRig(s) || !seen.add(s)) continue;
-            boolean fromBackpack = SAT.equals(BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace());
-            if (fromBackpack ? backpacks : backtanks) out.add(s);
+            if (isBackpackUpgrade(s) ? backpacks : backtanks) out.add(s);
         }
         return out;
     }

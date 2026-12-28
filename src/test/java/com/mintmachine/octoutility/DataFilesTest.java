@@ -77,6 +77,14 @@ class DataFilesTest {
     }
 
     @Test
+    void otherModsFlightGearIsOptional() throws IOException {
+        for (JsonElement e : read("data/octo_arms_utility/tags/item/flight_gear.json").getAsJsonArray("values")) {
+            if (e.isJsonPrimitive()) assertEquals("minecraft:elytra", e.getAsString());
+            else assertFalse(e.getAsJsonObject().get("required").getAsBoolean(), "a missing mod must not break the tag: " + e);
+        }
+    }
+
+    @Test
     void theAccessTransformerIsDeclared() throws IOException {
         String toml = Files.readString(Path.of("src/main/templates/META-INF/neoforge.mods.toml"));
         assertTrue(toml.contains("file=\"META-INF/accesstransformer.cfg\""));

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:elytra",
+    { "id": "#create_sa:jetpack", "required": false },
+    { "id": "create_nj:netherite_jetpack_chestplate", "required": false },
+    { "id": "cataclysm:ignitium_elytra_chestplate", "required": false },
+    { "id": "estrogen:moth_elytra", "required": false },
+    { "id": "thaumaturge:thaumostatic_harness", "required": false }
+  ]
+}

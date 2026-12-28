@@ -34,5 +34,6 @@
   "octo_arms_utility.status.done": "Done",
 
   "octo_arms_utility.configuration.refill": "Air refill",
-  "octo_arms_utility.configuration.builder": "Schematic Arm"
+  "octo_arms_utility.configuration.builder": "Schematic Arm",
+  "octo_arms_utility.configuration.letGo": "Let go in midair"
 }

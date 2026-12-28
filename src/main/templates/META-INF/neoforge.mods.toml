@@ -11,7 +11,7 @@ displayURL="https://github.com/TheSkyFell/octo-arms-utility"
 authors="${mod_authors}"
 credits="An unofficial add-on for Create: Octo Arms by SenDeliver. Made for the Create: Mint & Machine modpack"
 description='''
-Two things for Create: Octo Arms' Tentacle Rigs. A worn Rig refills its Air from your other air sources: backtanks in armor or accessory slots, and the Pressurized Air upgrades of worn Sophisticated Backpacks (Sophisticated Air Tank). And the Schematic Arm, a module you fit to a Rig: hold a deployed Create schematic and press the Build key (Ctrl + B), and the Rig builds it block by block within its Reach, from your inventory and backpacks (nearby containers if the server allows it).
+Three things for Create: Octo Arms' Tentacle Rigs. A worn Rig refills its Air from your other air sources: backtanks in armor or accessory slots, and the Pressurized Air upgrades of worn Sophisticated Backpacks (Sophisticated Air Tank). And the Schematic Arm, a module you fit to a Rig: hold a deployed Create schematic and press the Build key (Ctrl + B), and the Rig builds it block by block within its Reach, from your inventory and backpacks (nearby containers if the server allows it). And with a jetpack or an elytra on, turning the Rig off in midair lets go at once instead of setting you down first.
 '''
 
 [[dependencies.${mod_id}]]
@@ -42,6 +42,9 @@ Two things for Create: Octo Arms' Tentacle Rigs. A worn Rig refills its Air from
     versionRange="[1.8.0,2)"
     ordering="AFTER"
     side="BOTH"
+
+[[mixins]]
+config="octo_arms_utility.mixins.json"
 
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"

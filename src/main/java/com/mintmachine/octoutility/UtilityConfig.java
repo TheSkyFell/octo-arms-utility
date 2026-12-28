@@ -9,6 +9,7 @@ public final class UtilityConfig {
     public static final ModConfigSpec.BooleanValue REFILL;
     public static final ModConfigSpec.BooleanValue REFILL_FROM_BACKPACKS;
     public static final ModConfigSpec.BooleanValue REFILL_FROM_BACKTANKS;
+    public static final ModConfigSpec.BooleanValue REFILL_FROM_PRESSURE_THREAD;
     public static final ModConfigSpec.IntValue REFILL_PER_SECOND;
 
     public static final ModConfigSpec.BooleanValue BUILDER;
@@ -28,6 +29,8 @@ public final class UtilityConfig {
                 .define("fromBackpacks", true);
         REFILL_FROM_BACKTANKS = b.comment("From backtanks and other Create air sources worn in armor or accessory slots (an Air Tank slot, for example)")
                 .define("fromBacktanks", true);
+        REFILL_FROM_PRESSURE_THREAD = b.comment("From armor with Ars Technica's Pressure thread, whose air never runs out")
+                .define("fromPressureThread", true);
         REFILL_PER_SECOND = b.comment("Most Air moved into the Rig per second. A climbing Copper Rig uses 2 per second with the default Octo Arms config")
                 .defineInRange("airPerSecond", 10, 1, 10000);
         b.pop();

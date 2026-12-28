@@ -11,7 +11,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -25,14 +27,15 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
-/** Client side: the Build key, the HUD, tooltips. */
+/** Client side: the Build key, the HUD, tooltips, the setting for letting go ({@link LetGo}). */
 @Mod(value = OctoArmsUtility.MOD_ID, dist = Dist.CLIENT)
 public final class UtilityClient {
     /** Ctrl + B by default (free in Create: Mint & Machine). */
     public static final KeyMapping BUILD = new KeyMapping("key.octo_arms_utility.build", KeyConflictContext.IN_GAME, KeyModifier.CONTROL,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.octo_arms_utility");
 
-    public UtilityClient(IEventBus modBus) {
+    public UtilityClient(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, LetGo.SPEC);
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(BUILD));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(OctoArmsUtility.id("build_status"), BuildHud::render));
         NeoForge.EVENT_BUS.addListener(UtilityClient::clientTick);

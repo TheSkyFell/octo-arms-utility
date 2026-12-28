@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.mintmachine.octoutility.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "RigClientMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

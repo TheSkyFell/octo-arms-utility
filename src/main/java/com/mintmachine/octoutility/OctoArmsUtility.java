@@ -32,12 +32,13 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Octo Arms Utility: two things for Create: Octo Arms' Tentacle Rigs.
+ * Octo Arms Utility: three things for Create: Octo Arms' Tentacle Rigs.
  * <ul>
  *   <li>Air refill: a worn Rig takes Air from the player's other Create air sources (backtanks, Sophisticated Air Tank
  *   backpacks), about once a second.</li>
  *   <li>Schematic Arm: a module fitted to a Rig; with a deployed Create schematic in the main hand, a key starts the
  *   Rig building it, block by block, from the player's inventory and backpacks (nearby containers by config).</li>
+ *   <li>Letting go: turning the Rig off in midair lets go at once with a jetpack or an elytra on (client side).</li>
  * </ul>
  */
 @Mod(OctoArmsUtility.MOD_ID)

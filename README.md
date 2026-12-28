@@ -2,11 +2,12 @@
 
 A NeoForge 1.21.1 add-on for [Create: Octo Arms](https://www.curseforge.com/minecraft/mc-mods/create-octo-arms), made for the Create: Mint & Machine modpack. Mod ID: `octo_arms_utility`. Unofficial: Octo Arms is SenDeliver's mod; this one only adds to it.
 
-Two things for Tentacle Rigs:
+Three things for Tentacle Rigs:
 
 **Air refill.** A worn Rig takes Air from your other air sources about once a second:
 - backtanks in armor or accessory slots (an Air Tank slot, say);
-- the Pressurized Air upgrades of worn Sophisticated Backpacks (with Sophisticated Air Tank).
+- the Pressurized Air upgrades of worn Sophisticated Backpacks (with Sophisticated Air Tank);
+- armor with Ars Technica's Pressure thread, whose air never runs out.
 
 Air moves one for one, the emptiest source first, up to 10 a second by default (a climbing Copper Rig uses 2). Creative players need none.
 
@@ -18,6 +19,13 @@ Air moves one for one, the emptiest source first, up to 10 a second by default (
 - Blocks go in as if you placed them, so claims (Open Parties and Claims and the like), spawn protection and adventure mode apply.
 - The top left of the screen shows the progress and the items you're short of. Press the key again to stop. Building pauses while you hold something else and goes on when you take the schematic back up.
 
+**Letting go in midair.** Octo Arms sets you down to the ground when you turn the Rig off, and nothing else works until you land. Now:
+- With a jetpack that has fuel or an elytra on, the arms let go at once, so you can fly on. Any worn item in the `octo_arms_utility:flight_gear` tag counts.
+- Without one they still set you down gently; turn the Rig off again on the way to let go.
+- A Rig that has lost its hold can be turned off too.
+
+It's each player's own choice: `letGo` in `config/octo_arms_utility-client.toml` is `WITH_FLIGHT_GEAR` (default), `ALWAYS` (let go whatever you wear) or `NEVER` (Octo Arms' own way).
+
 **Server settings** (`serverconfig/octo_arms_utility-server.toml`):
 
 | Setting | Default | |
@@ -25,6 +33,7 @@ Air moves one for one, the emptiest source first, up to 10 a second by default (
 | `refill.enabled` | true | Refill Rigs at all |
 | `refill.fromBackpacks` | true | From Sophisticated Air Tank backpack upgrades |
 | `refill.fromBacktanks` | true | From backtanks and other Create air sources |
+| `refill.fromPressureThread` | true | From armor with Ars Technica's Pressure thread |
 | `refill.airPerSecond` | 10 | Most Air moved per second |
 | `builder.enabled` | true | Let Schematic Arms build |
 | `builder.ticksPerBlock` | 4 | Ticks between two blocks |
