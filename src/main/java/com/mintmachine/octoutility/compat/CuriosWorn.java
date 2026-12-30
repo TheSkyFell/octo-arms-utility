@@ -11,15 +11,16 @@ import java.util.List;
 
 /** Only loaded when Curios (or its Accessories compatibility layer) is present. */
 final class CuriosWorn {
-    private CuriosWorn() {
-    }
+    private CuriosWorn() {}
 
     static List<ItemStack> all(LivingEntity entity) {
         List<ItemStack> out = new ArrayList<>();
         CuriosApi.getCuriosInventory(entity).ifPresent(inv -> {
             for (ICurioStacksHandler handler : inv.getCurios().values()) {
                 IDynamicStackHandler stacks = handler.getStacks();
-                for (int i = 0; i < stacks.getSlots(); i++) out.add(stacks.getStackInSlot(i));
+                for (int i = 0; i < stacks.getSlots(); i++) {
+                    out.add(stacks.getStackInSlot(i));
+                }
             }
         });
         return out;

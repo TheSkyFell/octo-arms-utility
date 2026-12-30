@@ -46,18 +46,22 @@ public final class OctoArmsUtility {
     public static final String MOD_ID = "octo_arms_utility";
 
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
-    private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID);
-    private static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, MOD_ID);
+    private static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID);
+    private static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS =
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, MOD_ID);
 
-    public static final DeferredItem<Item> SCHEMATIC_ARM = ITEMS.registerSimpleItem("schematic_arm",
-            new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> SCHEMATIC_ARM = ITEMS.registerSimpleItem(
+            "schematic_arm", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
 
     /** On a Rig stack: a Schematic Arm is fitted. Saved and sent to clients (tooltip). */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> FITTED_ARM = COMPONENTS.registerComponentType(
-            "schematic_arm", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> FITTED_ARM =
+            COMPONENTS.registerComponentType(
+                    "schematic_arm", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
-    public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<FitModuleRecipe>> FIT_MODULE = SERIALIZERS.register(
-            "fit_module", () -> new SimpleCraftingRecipeSerializer<>(FitModuleRecipe::new));
+    public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<FitModuleRecipe>>
+            FIT_MODULE = SERIALIZERS.register(
+                    "fit_module", () -> new SimpleCraftingRecipeSerializer<>(FitModuleRecipe::new));
 
     public OctoArmsUtility(IEventBus modBus, ModContainer container) {
         ITEMS.register(modBus);
@@ -69,7 +73,8 @@ public final class OctoArmsUtility {
 
         NeoForge.EVENT_BUS.addListener(OctoArmsUtility::playerTick);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> Builder.forget(e.getEntity()));
-        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> Builder.stop(e.getEntity(), "dimension"));
+        NeoForge.EVENT_BUS.addListener(
+                (PlayerEvent.PlayerChangedDimensionEvent e) -> Builder.stop(e.getEntity(), "dimension"));
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> Builder.clear());
     }
 
@@ -84,11 +89,15 @@ public final class OctoArmsUtility {
     }
 
     private static void creativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) event.accept(SCHEMATIC_ARM.get());
+        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            event.accept(SCHEMATIC_ARM.get());
+        }
     }
 
     private static void playerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         AirRefill.tick(player);
         Builder.tick(player);
     }

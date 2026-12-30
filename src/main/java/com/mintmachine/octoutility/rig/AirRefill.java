@@ -19,57 +19,83 @@ import java.util.Set;
 
 /**
  * Keeps a worn Rig's Air topped up from the wearer's other Create air sources: backtanks in armor or accessory slots,
- * and the Pressurized Air upgrades of worn Sophisticated Backpacks (Sophisticated Air Tank adds those to Create's list).
- * Ars Technica's Pressure thread counts as air without end: while it's worn, Create lists only that piece of armor, which
- * holds no Air of its own, and every tool that uses it works for free. Runs once a second per player. Air moves 1:1, the emptiest source first, so partly used tanks run out one at a time.
+ * and the Pressurized Air upgrades of worn Sophisticated Backpacks (Sophisticated Air Tank adds those to Create's
+ * list). Ars Technica's Pressure thread counts as air without end: while it's worn, Create lists only that piece of
+ * armor, which holds no Air of its own, and every tool that uses it works for free. Runs once a second per player. Air
+ * moves 1:1, the emptiest source first, so partly used tanks run out one at a time.
  */
 public final class AirRefill {
     static final int PERIOD = 20;
     private static final String SAT = "sophisticatedairtank";
-    private static final TagKey<Item> AIR_TANKS = TagKey.create(Registries.ITEM,
-            ResourceLocation.fromNamespaceAndPath("create", "pressurized_air_sources"));
+    private static final TagKey<Item> AIR_TANKS =
+            TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("create", "pressurized_air_sources"));
 
-    private AirRefill() {
-    }
+    private AirRefill() {}
 
     public static void tick(ServerPlayer player) {
-        if (!UtilityConfig.get(UtilityConfig.REFILL)) return;
-        if ((player.tickCount + player.getId()) % PERIOD != 0) return;
-        if (player.isSpectator() || RigAccess.freeAir(player)) return;
+        if (!UtilityConfig.get(UtilityConfig.REFILL)) {
+            return;
+        }
+        if ((player.tickCount + player.getId()) % PERIOD != 0) {
+            return;
+        }
+        if (player.isSpectator() || RigAccess.freeAir(player)) {
+            return;
+        }
         ItemStack rig = RigAccess.worn(player);
-        if (rig.isEmpty()) return;
+        if (rig.isEmpty()) {
+            return;
+        }
         int air = BacktankUtil.getAir(rig);
         int max = BacktankUtil.maxAir(rig);
-        if (air >= max) return;
+        if (air >= max) {
+            return;
+        }
 
         if (UtilityConfig.get(UtilityConfig.REFILL_FROM_PRESSURE_THREAD) && hasEndlessAir(player, rig)) {
-            rig.set(AllDataComponents.BACKTANK_AIR, Math.min(max, air + UtilityConfig.get(UtilityConfig.REFILL_PER_SECOND)));
+            rig.set(
+                    AllDataComponents.BACKTANK_AIR,
+                    Math.min(max, air + UtilityConfig.get(UtilityConfig.REFILL_PER_SECOND)));
             return;
         }
         List<ItemStack> sources = sources(player, rig);
-        if (sources.isEmpty()) return;
+        if (sources.isEmpty()) {
+            return;
+        }
         int[] have = new int[sources.size()];
-        for (int i = 0; i < have.length; i++) have[i] = BacktankUtil.getAir(sources.get(i));
+        for (int i = 0; i < have.length; i++) {
+            have[i] = BacktankUtil.getAir(sources.get(i));
+        }
         int[] take = plan(air, max, UtilityConfig.get(UtilityConfig.REFILL_PER_SECOND), have);
 
         int moved = 0;
         for (int i = 0; i < take.length; i++) {
-            if (take[i] <= 0) continue;
+            if (take[i] <= 0) {
+                continue;
+            }
             // consumeAir: Sophisticated Air Tank writes the new amount back into the backpack's upgrade
             BacktankUtil.consumeAir(player, sources.get(i), take[i]);
             moved += take[i];
         }
-        if (moved > 0) rig.set(AllDataComponents.BACKTANK_AIR, air + moved);
+        if (moved > 0) {
+            rig.set(AllDataComponents.BACKTANK_AIR, air + moved);
+        }
     }
 
     /**
-     * Create only lists tanks that hold Air. A worn piece that is listed without any, and is no tank, is one that another
-     * mod gives air to without counting it (Ars Technica's Pressure thread).
+     * Create only lists tanks that hold Air. A worn piece that is listed without any, and is no tank, is one that
+     * another mod gives air to without counting it (Ars Technica's Pressure thread).
      */
     private static boolean hasEndlessAir(ServerPlayer player, ItemStack rig) {
         for (ItemStack s : BacktankUtil.getAllWithAir(player)) {
-            if (s != rig && !s.isEmpty() && !RigAccess.isRig(s) && !s.is(AIR_TANKS) && !isBackpackUpgrade(s)
-                    && BacktankUtil.getAir(s) <= 0) return true;
+            if (s != rig
+                    && !s.isEmpty()
+                    && !RigAccess.isRig(s)
+                    && !s.is(AIR_TANKS)
+                    && !isBackpackUpgrade(s)
+                    && BacktankUtil.getAir(s) <= 0) {
+                return true;
+            }
         }
         return false;
     }
@@ -97,14 +123,20 @@ public final class AirRefill {
     static List<ItemStack> sources(ServerPlayer player, ItemStack rig) {
         boolean backpacks = UtilityConfig.get(UtilityConfig.REFILL_FROM_BACKPACKS);
         boolean backtanks = UtilityConfig.get(UtilityConfig.REFILL_FROM_BACKTANKS);
-        if (!backpacks && !backtanks) return List.of();
+        if (!backpacks && !backtanks) {
+            return List.of();
+        }
         // The same stack can be listed twice (a slot seen through both Curios and Accessories)
         Set<ItemStack> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         seen.add(rig);
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack s : BacktankUtil.getAllWithAir(player)) {
-            if (s.isEmpty() || RigAccess.isRig(s) || !seen.add(s)) continue;
-            if (isBackpackUpgrade(s) ? backpacks : backtanks) out.add(s);
+            if (s.isEmpty() || RigAccess.isRig(s) || !seen.add(s)) {
+                continue;
+            }
+            if (isBackpackUpgrade(s) ? backpacks : backtanks) {
+                out.add(s);
+            }
         }
         return out;
     }

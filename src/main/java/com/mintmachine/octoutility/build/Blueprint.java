@@ -43,13 +43,22 @@ public final class Blueprint {
     public record Key(String owner, String file, BlockPos anchor, Rotation rotation, Mirror mirror) {
         @Nullable
         public static Key of(ItemStack stack) {
-            if (!(stack.getItem() instanceof SchematicItem)) return null;
-            if (!Boolean.TRUE.equals(stack.get(AllDataComponents.SCHEMATIC_DEPLOYED))) return null;
+            if (!(stack.getItem() instanceof SchematicItem)) {
+                return null;
+            }
+            if (!Boolean.TRUE.equals(stack.get(AllDataComponents.SCHEMATIC_DEPLOYED))) {
+                return null;
+            }
             String owner = stack.get(AllDataComponents.SCHEMATIC_OWNER);
             String file = stack.get(AllDataComponents.SCHEMATIC_FILE);
             BlockPos anchor = stack.get(AllDataComponents.SCHEMATIC_ANCHOR);
-            if (owner == null || file == null || anchor == null) return null;
-            return new Key(owner, file, anchor,
+            if (owner == null || file == null || anchor == null) {
+                return null;
+            }
+            return new Key(
+                    owner,
+                    file,
+                    anchor,
                     stack.getOrDefault(AllDataComponents.SCHEMATIC_ROTATION, Rotation.NONE),
                     stack.getOrDefault(AllDataComponents.SCHEMATIC_MIRROR, Mirror.NONE));
         }
@@ -60,16 +69,22 @@ public final class Blueprint {
      * a block that hangs on others, {@code unsupported} one only a Schematicannon can place (belts, and blocks Create
      * cannot name an item for).
      */
-    public record Target(BlockPos pos, BlockState state, @Nullable CompoundTag data, ItemRequirement requirement,
-                         boolean deferred, boolean unsupported) {
-    }
+    public record Target(
+            BlockPos pos,
+            BlockState state,
+            @Nullable CompoundTag data,
+            ItemRequirement requirement,
+            boolean deferred,
+            boolean unsupported) {}
 
     public enum Problem {
-        NOT_DEPLOYED, NO_FILE, TOO_BIG, EMPTY
+        NOT_DEPLOYED,
+        NO_FILE,
+        TOO_BIG,
+        EMPTY
     }
 
-    public record Loaded(@Nullable Blueprint blueprint, @Nullable Problem problem, int blocks) {
-    }
+    public record Loaded(@Nullable Blueprint blueprint, @Nullable Problem problem, int blocks) {}
 
     public final Key key;
     public final List<Target> targets;
@@ -83,22 +98,38 @@ public final class Blueprint {
     @SuppressWarnings("deprecation") // BlockState.rotate(Rotation), as StructureTemplate.placeInWorld uses it
     public static Loaded load(ServerLevel level, ItemStack stack, int maxBlocks) {
         Key key = Key.of(stack);
-        if (key == null) return new Loaded(null, Problem.NOT_DEPLOYED, 0);
+        if (key == null) {
+            return new Loaded(null, Problem.NOT_DEPLOYED, 0);
+        }
         StructureTemplate template = SchematicItem.loadSchematic(level, stack);
-        if (template.palettes.isEmpty()) return new Loaded(null, Problem.NO_FILE, 0);
+        if (template.palettes.isEmpty()) {
+            return new Loaded(null, Problem.NO_FILE, 0);
+        }
         StructurePlaceSettings settings = SchematicItem.getSettings(stack, true);
-        List<StructureTemplate.StructureBlockInfo> raw = settings.getRandomPalette(template.palettes, key.anchor()).blocks();
-        if (maxBlocks > 0 && raw.size() > maxBlocks) return new Loaded(null, Problem.TOO_BIG, raw.size());
+        List<StructureTemplate.StructureBlockInfo> raw =
+                settings.getRandomPalette(template.palettes, key.anchor()).blocks();
+        if (maxBlocks > 0 && raw.size() > maxBlocks) {
+            return new Loaded(null, Problem.TOO_BIG, raw.size());
+        }
 
-        List<StructureTemplate.StructureBlockInfo> infos = StructureTemplate.processBlockInfos(level, key.anchor(), key.anchor(), settings, raw, template);
-        StructureTransform transform = new StructureTransform(settings.getRotationPivot(), Direction.Axis.Y, settings.getRotation(), settings.getMirror());
+        List<StructureTemplate.StructureBlockInfo> infos =
+                StructureTemplate.processBlockInfos(level, key.anchor(), key.anchor(), settings, raw, template);
+        StructureTransform transform = new StructureTransform(
+                settings.getRotationPivot(), Direction.Axis.Y, settings.getRotation(), settings.getMirror());
         List<Target> targets = new ArrayList<>(infos.size());
         for (StructureTemplate.StructureBlockInfo info : infos) {
             BlockPos pos = info.pos();
-            if (level.isOutsideBuildHeight(pos)) continue;
-            BlockState state = BlockHelper.setZeroAge(info.state().mirror(settings.getMirror()).rotate(settings.getRotation()));
-            if (state.isAir() || state.is(Blocks.STRUCTURE_VOID)) continue;
-            if (placedByOtherHalf(state)) continue;
+            if (level.isOutsideBuildHeight(pos)) {
+                continue;
+            }
+            BlockState state = BlockHelper.setZeroAge(
+                    info.state().mirror(settings.getMirror()).rotate(settings.getRotation()));
+            if (state.isAir() || state.is(Blocks.STRUCTURE_VOID)) {
+                continue;
+            }
+            if (placedByOtherHalf(state)) {
+                continue;
+            }
 
             BlockEntity be = null;
             CompoundTag data = null;
@@ -121,10 +152,17 @@ public final class Blueprint {
                 requirement = ItemRequirement.INVALID;
             }
             boolean belt = BELT.equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
-            targets.add(new Target(pos.immutable(), state, data, requirement,
-                    SchematicPrinter.shouldDeferBlock(state), belt || requirement.isInvalid()));
+            targets.add(new Target(
+                    pos.immutable(),
+                    state,
+                    data,
+                    requirement,
+                    SchematicPrinter.shouldDeferBlock(state),
+                    belt || requirement.isInvalid()));
         }
-        if (targets.isEmpty()) return new Loaded(null, Problem.EMPTY, 0);
+        if (targets.isEmpty()) {
+            return new Loaded(null, Problem.EMPTY, 0);
+        }
         targets.sort(ORDER);
         return new Loaded(new Blueprint(key, List.copyOf(targets)), null, targets.size());
     }
@@ -138,8 +176,13 @@ public final class Blueprint {
     /** The second half of a two-block block: the first half's placement puts it there (Schematicannon rules). */
     static boolean placedByOtherHalf(BlockState state) {
         if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
-                && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) return true;
-        if (state.hasProperty(BlockStateProperties.BED_PART) && state.getValue(BlockStateProperties.BED_PART) == BedPart.HEAD) return true;
+                && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
+            return true;
+        }
+        if (state.hasProperty(BlockStateProperties.BED_PART)
+                && state.getValue(BlockStateProperties.BED_PART) == BedPart.HEAD) {
+            return true;
+        }
         return state.getBlock() instanceof PistonHeadBlock;
     }
 }

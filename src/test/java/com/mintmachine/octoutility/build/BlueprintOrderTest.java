@@ -29,7 +29,9 @@ class BlueprintOrderTest {
 
     @Test
     void statesSurviveTheRoundTrip() {
-        for (BuildState s : BuildState.values()) assertEquals(s, BuildState.of(s.ordinal()));
+        for (BuildState s : BuildState.values()) {
+            assertEquals(s, BuildState.of(s.ordinal()));
+        }
         assertEquals(BuildState.OFF, BuildState.of(-1));
         assertEquals(BuildState.OFF, BuildState.of(999));
     }

@@ -7,10 +7,12 @@ import dev.tentaworks.rig.WornRig;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-/** Everything this mod asks Octo Arms (1.8): the worn Rig, its Reach, creative Air. Kept in one place for later versions. */
+/**
+ * Everything this mod asks Octo Arms (1.8): the worn Rig, its Reach, creative Air. Kept in one place for later
+ * versions.
+ */
 public final class RigAccess {
-    private RigAccess() {
-    }
+    private RigAccess() {}
 
     /** The Rig the player wears (chest slot, else the Back slot), the live stack; EMPTY when none. */
     public static ItemStack worn(Player player) {

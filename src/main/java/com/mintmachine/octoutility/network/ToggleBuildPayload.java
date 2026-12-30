@@ -11,7 +11,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /** Client to server: the Build key was pressed. */
 public record ToggleBuildPayload() implements CustomPacketPayload {
     public static final Type<ToggleBuildPayload> TYPE = new Type<>(OctoArmsUtility.id("toggle_build"));
-    public static final StreamCodec<ByteBuf, ToggleBuildPayload> STREAM_CODEC = StreamCodec.unit(new ToggleBuildPayload());
+    public static final StreamCodec<ByteBuf, ToggleBuildPayload> STREAM_CODEC =
+            StreamCodec.unit(new ToggleBuildPayload());
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
@@ -20,7 +21,9 @@ public record ToggleBuildPayload() implements CustomPacketPayload {
 
     public static void handle(ToggleBuildPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer player) Builder.toggle(player);
+            if (context.player() instanceof ServerPlayer player) {
+                Builder.toggle(player);
+            }
         });
     }
 }

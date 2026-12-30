@@ -101,7 +101,9 @@ final class BuildSession {
     boolean tick(ServerPlayer player) {
         tick++;
         boolean over = advance(player);
-        if (statusDirty || tick % STATUS_EVERY == 0) sendStatus(player);
+        if (statusDirty || tick % STATUS_EVERY == 0) {
+            sendStatus(player);
+        }
         return over;
     }
 
@@ -115,11 +117,17 @@ final class BuildSession {
             return true;
         }
         ItemStack rig = RigAccess.worn(player);
-        if (!RigAccess.hasArm(rig)) return setState(BuildState.NO_ARM);
-        if (!blueprint.key.equals(Blueprint.Key.of(player.getMainHandItem()))) return setState(BuildState.HOLD_SCHEMATIC);
+        if (!RigAccess.hasArm(rig)) {
+            return setState(BuildState.NO_ARM);
+        }
+        if (!blueprint.key.equals(Blueprint.Key.of(player.getMainHandItem()))) {
+            return setState(BuildState.HOLD_SCHEMATIC);
+        }
         boolean freeAir = RigAccess.freeAir(player);
         int air = UtilityConfig.get(UtilityConfig.AIR_PER_BLOCK);
-        if (!freeAir && air > 0 && BacktankUtil.getAir(rig) < air) return setState(BuildState.NO_AIR);
+        if (!freeAir && air > 0 && BacktankUtil.getAir(rig) < air) {
+            return setState(BuildState.NO_AIR);
+        }
 
         if (cooldown > 0) {
             cooldown--;
@@ -128,7 +136,9 @@ final class BuildSession {
         cooldown = UtilityConfig.get(UtilityConfig.TICKS_PER_BLOCK) - 1;
 
         double reach = RigAccess.reach(player) + 0.5;
-        if (candidates.isEmpty() || tick >= nextScan) scan(player, reach * reach);
+        if (candidates.isEmpty() || tick >= nextScan) {
+            scan(player, reach * reach);
+        }
         if (UtilityConfig.get(UtilityConfig.FROM_CONTAINERS) && tick >= nextContainers) {
             nextContainers = tick + CONTAINERS_EVERY;
             containers = Materials.containers(player, UtilityConfig.get(UtilityConfig.CONTAINER_RANGE));
@@ -150,7 +160,9 @@ final class BuildSession {
             }
             Blueprint.Target t = targets.get(index);
             Check check = check(t);
-            if (check == Check.WAIT) continue;
+            if (check == Check.WAIT) {
+                continue;
+            }
             if (check != Check.READY) {
                 leave(index, check);
                 candidates.removeInt(ci--);
@@ -168,7 +180,9 @@ final class BuildSession {
             }
             finish(index);
             placed++;
-            if (!freeAir && air > 0) BacktankUtil.consumeAir(player, rig, air);
+            if (!freeAir && air > 0) {
+                BacktankUtil.consumeAir(player, rig, air);
+            }
             effects(player, t);
             setState(BuildState.BUILDING);
             return false;
@@ -179,9 +193,13 @@ final class BuildSession {
             setState(BuildState.DONE);
             return true;
         }
-        if (candidates.isEmpty()) return setState(BuildState.OUT_OF_REACH);
+        if (candidates.isEmpty()) {
+            return setState(BuildState.OUT_OF_REACH);
+        }
         if (anyMissing) {
-            if (state != BuildState.MISSING) nextMissing = tick;
+            if (state != BuildState.MISSING) {
+                nextMissing = tick;
+            }
             return setState(BuildState.MISSING);
         }
         return setState(BuildState.WAITING);
@@ -192,12 +210,18 @@ final class BuildSession {
         nextScan = tick + SCAN_EVERY;
         candidates.clear();
         Vec3 middle = player.position().add(0, player.getBbHeight() / 2, 0);
-        for (int i = done.nextClearBit(0); i < targets.size() && candidates.size() < MAX_CANDIDATES; i = done.nextClearBit(i + 1)) {
-            if (Vec3.atCenterOf(targets.get(i).pos()).distanceToSqr(middle) <= reachSqr) candidates.add(i);
+        for (int i = done.nextClearBit(0);
+                i < targets.size() && candidates.size() < MAX_CANDIDATES;
+                i = done.nextClearBit(i + 1)) {
+            if (Vec3.atCenterOf(targets.get(i).pos()).distanceToSqr(middle) <= reachSqr) {
+                candidates.add(i);
+            }
         }
     }
 
-    /** Every few seconds: blocks already in place (built by hand, or before), anywhere in the schematic, count as done. */
+    /**
+     * Every few seconds: blocks already in place (built by hand, or before), anywhere in the schematic, count as done.
+     */
     private void recheckAll() {
         for (int i = done.nextClearBit(0); i < targets.size(); i = done.nextClearBit(i + 1)) {
             Blueprint.Target t = targets.get(i);
@@ -210,41 +234,71 @@ final class BuildSession {
     }
 
     enum Check {
-        READY, WAIT, ALREADY, IN_THE_WAY, UNSUPPORTED, REFUSED
+        READY,
+        WAIT,
+        ALREADY,
+        IN_THE_WAY,
+        UNSUPPORTED,
+        REFUSED
     }
 
     private Check check(Blueprint.Target t) {
         BlockPos pos = t.pos();
-        if (!level.isLoaded(pos)) return Check.WAIT;
+        if (!level.isLoaded(pos)) {
+            return Check.WAIT;
+        }
         BlockState now = level.getBlockState(pos);
-        if (same(now, t.state())) return Check.ALREADY;
-        if (t.unsupported()) return Check.UNSUPPORTED;
-        if (!level.getWorldBorder().isWithinBounds(pos) || !now.canBeReplaced()) return Check.IN_THE_WAY;
+        if (same(now, t.state())) {
+            return Check.ALREADY;
+        }
+        if (t.unsupported()) {
+            return Check.UNSUPPORTED;
+        }
+        if (!level.getWorldBorder().isWithinBounds(pos) || !now.canBeReplaced()) {
+            return Check.IN_THE_WAY;
+        }
         BlockPos other = otherHalf(t.state(), pos);
-        if (other != null && !level.getBlockState(other).canBeReplaced()) return Check.IN_THE_WAY;
-        if (!t.state().canSurvive(level, pos)) return Check.WAIT;
-        if (t.state().getBlock() instanceof FallingBlock && FallingBlock.isFree(level.getBlockState(pos.below()))) return Check.WAIT;
-        if (!level.isUnobstructed(t.state(), pos, CollisionContext.empty())) return Check.WAIT;
+        if (other != null && !level.getBlockState(other).canBeReplaced()) {
+            return Check.IN_THE_WAY;
+        }
+        if (!t.state().canSurvive(level, pos)) {
+            return Check.WAIT;
+        }
+        if (t.state().getBlock() instanceof FallingBlock && FallingBlock.isFree(level.getBlockState(pos.below()))) {
+            return Check.WAIT;
+        }
+        if (!level.isUnobstructed(t.state(), pos, CollisionContext.empty())) {
+            return Check.WAIT;
+        }
         return Check.READY;
     }
 
     /** The same block and state, waterlogging aside (schematic blocks are placed dry, as by a Schematicannon). */
     static boolean same(BlockState a, BlockState b) {
-        if (a == b) return true;
-        if (a.getBlock() != b.getBlock()) return false;
+        if (a == b) {
+            return true;
+        }
+        if (a.getBlock() != b.getBlock()) {
+            return false;
+        }
         return dry(a) == dry(b);
     }
 
     private static BlockState dry(BlockState s) {
-        return s.hasProperty(BlockStateProperties.WATERLOGGED) ? s.setValue(BlockStateProperties.WATERLOGGED, false) : s;
+        return s.hasProperty(BlockStateProperties.WATERLOGGED)
+                ? s.setValue(BlockStateProperties.WATERLOGGED, false)
+                : s;
     }
 
     /** The other cell a two-block block needs free: above a door's lower half, the head of a bed. */
     @Nullable
     static BlockPos otherHalf(BlockState state, BlockPos pos) {
         if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
-                && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER) return pos.above();
-        if (state.hasProperty(BlockStateProperties.BED_PART) && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER) {
+            return pos.above();
+        }
+        if (state.hasProperty(BlockStateProperties.BED_PART)
+                && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
                 && state.getValue(BlockStateProperties.BED_PART) == BedPart.FOOT) {
             return pos.relative(state.getValue(BlockStateProperties.HORIZONTAL_FACING));
         }
@@ -253,7 +307,8 @@ final class BuildSession {
 
     /** Spawn protection, adventure mode and the world border, before anything is placed; claims are asked after. */
     private boolean mayBuild(ServerPlayer player, BlockPos pos) {
-        return level.mayInteract(player, pos) && !player.blockActionRestricted(level, pos, player.gameMode.getGameModeForPlayer());
+        return level.mayInteract(player, pos)
+                && !player.blockActionRestricted(level, pos, player.gameMode.getGameModeForPlayer());
     }
 
     /**
@@ -266,24 +321,40 @@ final class BuildSession {
         BlockSnapshot snap = BlockSnapshot.create(level.dimension(), level, pos);
         BlockSnapshot otherSnap = other == null ? null : BlockSnapshot.create(level.dimension(), level, other);
         List<ItemStack> taken = materials.takeAll(t.requirement());
-        if (taken == null) return false;
+        if (taken == null) {
+            return false;
+        }
         List<ItemRequirement.StackRequirement> required = t.requirement().getRequiredItems();
-        ItemStack icon = required.isEmpty() ? ItemStack.EMPTY : required.get(0).stack.copy();
-        BlockHelper.placeSchematicBlock(level, t.state(), pos, icon, t.data() == null ? null : t.data().copy());
+        ItemStack icon =
+                required.isEmpty() ? ItemStack.EMPTY : required.get(0).stack.copy();
+        BlockHelper.placeSchematicBlock(
+                level, t.state(), pos, icon, t.data() == null ? null : t.data().copy());
         boolean cancelled = otherSnap == null
                 ? EventHooks.onBlockPlace(player, snap, Direction.UP)
                 : EventHooks.onMultiBlockPlace(player, List.of(snap, otherSnap), Direction.UP);
-        if (!cancelled) return true;
-        if (otherSnap != null) otherSnap.restore(Block.UPDATE_ALL);
+        if (!cancelled) {
+            return true;
+        }
+        if (otherSnap != null) {
+            otherSnap.restore(Block.UPDATE_ALL);
+        }
         snap.restore(Block.UPDATE_ALL);
-        for (ItemStack s : taken) player.getInventory().placeItemBackInInventory(s);
+        for (ItemStack s : taken) {
+            player.getInventory().placeItemBackInInventory(s);
+        }
         return false;
     }
 
     private void effects(ServerPlayer player, Blueprint.Target t) {
         BlockPos pos = t.pos();
         SoundType sound = t.state().getSoundType(level, pos, player);
-        level.playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+        level.playSound(
+                null,
+                pos,
+                sound.getPlaceSound(),
+                SoundSource.BLOCKS,
+                (sound.getVolume() + 1.0F) / 2.0F,
+                sound.getPitch() * 0.8F);
         Vec3 look = player.getLookAngle();
         Vec3 from = player.position().add(-look.x * 0.3, player.getBbHeight() * 0.6, -look.z * 0.3);
         Vec3 to = Vec3.atCenterOf(pos);
@@ -296,17 +367,20 @@ final class BuildSession {
     }
 
     private void finish(int index) {
-        if (done.get(index)) return;
+        if (done.get(index)) {
+            return;
+        }
         done.set(index);
         pending--;
         statusDirty = true;
     }
 
     private void leave(int index, Check why) {
-        if (done.get(index)) return;
+        if (done.get(index)) {
+            return;
+        }
         switch (why) {
-            case ALREADY -> {
-            }
+            case ALREADY -> {}
             case UNSUPPORTED -> unsupported++;
             case REFUSED -> refused++;
             default -> inTheWay++;
@@ -320,9 +394,13 @@ final class BuildSession {
         Map<Item, Integer> need = new LinkedHashMap<>();
         for (int i = done.nextClearBit(0); i < targets.size(); i = done.nextClearBit(i + 1)) {
             Blueprint.Target t = targets.get(i);
-            if (t.unsupported()) continue;
+            if (t.unsupported()) {
+                continue;
+            }
             for (ItemRequirement.StackRequirement r : t.requirement().getRequiredItems()) {
-                if (r.usage != ItemRequirement.ItemUseType.CONSUME) continue;
+                if (r.usage != ItemRequirement.ItemUseType.CONSUME) {
+                    continue;
+                }
                 Item item = r.stack.getItem();
                 example.putIfAbsent(item, r);
                 need.merge(item, r.stack.getCount(), Integer::sum);
@@ -331,7 +409,9 @@ final class BuildSession {
         List<Map.Entry<Item, Integer>> short_ = new ArrayList<>();
         for (Map.Entry<Item, Integer> e : need.entrySet()) {
             int have = materials.count(example.get(e.getKey()), e.getValue());
-            if (have < e.getValue()) short_.add(Map.entry(e.getKey(), e.getValue() - have));
+            if (have < e.getValue()) {
+                short_.add(Map.entry(e.getKey(), e.getValue() - have));
+            }
         }
         short_.sort((a, b) -> Integer.compare(b.getValue(), a.getValue()));
         List<ItemStack> items = new ArrayList<>();
@@ -340,7 +420,9 @@ final class BuildSession {
             items.add(new ItemStack(short_.get(i).getKey()));
             counts.add(short_.get(i).getValue());
         }
-        if (!items.equals(missing) || !counts.equals(missingCounts)) statusDirty = true;
+        if (!items.equals(missing) || !counts.equals(missingCounts)) {
+            statusDirty = true;
+        }
         missing = items;
         missingCounts = counts;
         missingKinds = short_.size();
@@ -349,24 +431,47 @@ final class BuildSession {
     private int missingKinds;
 
     private boolean setState(BuildState s) {
-        if (s != state) statusDirty = true;
+        if (s != state) {
+            statusDirty = true;
+        }
         state = s;
         return false;
     }
 
     void sendStatus(ServerPlayer player) {
         statusDirty = false;
-        if (!player.connection.hasChannel(BuildStatusPayload.TYPE)) return;
-        PacketDistributor.sendToPlayer(player, new BuildStatusPayload(state.ordinal(), targets.size() - pending, targets.size(),
-                missing, missingCounts, missingKinds));
+        if (!player.connection.hasChannel(BuildStatusPayload.TYPE)) {
+            return;
+        }
+        PacketDistributor.sendToPlayer(
+                player,
+                new BuildStatusPayload(
+                        state.ordinal(),
+                        targets.size() - pending,
+                        targets.size(),
+                        missing,
+                        missingCounts,
+                        missingKinds));
     }
 
     /** The chat line when a build ends: what was placed and what was left, and why. */
     Component summary() {
         Component line = Component.translatable("octo_arms_utility.build.summary", placed);
-        if (inTheWay > 0) line = line.copy().append(" ").append(Component.translatable("octo_arms_utility.build.summary.in_the_way", inTheWay));
-        if (unsupported > 0) line = line.copy().append(" ").append(Component.translatable("octo_arms_utility.build.summary.unsupported", unsupported));
-        if (refused > 0) line = line.copy().append(" ").append(Component.translatable("octo_arms_utility.build.summary.refused", refused));
+        if (inTheWay > 0) {
+            line = line.copy()
+                    .append(" ")
+                    .append(Component.translatable("octo_arms_utility.build.summary.in_the_way", inTheWay));
+        }
+        if (unsupported > 0) {
+            line = line.copy()
+                    .append(" ")
+                    .append(Component.translatable("octo_arms_utility.build.summary.unsupported", unsupported));
+        }
+        if (refused > 0) {
+            line = line.copy()
+                    .append(" ")
+                    .append(Component.translatable("octo_arms_utility.build.summary.refused", refused));
+        }
         return line;
     }
 

@@ -1,5 +1,7 @@
 package com.mintmachine.octoutility.build;
 
+import java.util.Locale;
+
 /** What a Schematic Arm is doing, as the wearer's HUD shows it. */
 public enum BuildState {
     OFF,
@@ -24,6 +26,6 @@ public enum BuildState {
     }
 
     public String key() {
-        return "octo_arms_utility.status." + name().toLowerCase(java.util.Locale.ROOT);
+        return "octo_arms_utility.status." + name().toLowerCase(Locale.ROOT);
     }
 }

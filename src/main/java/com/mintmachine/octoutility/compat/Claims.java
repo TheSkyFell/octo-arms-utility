@@ -12,8 +12,7 @@ import net.neoforged.fml.ModList;
 public final class Claims {
     private static final boolean OPAC = ModList.get() != null && ModList.get().isLoaded("openpartiesandclaims");
 
-    private Claims() {
-    }
+    private Claims() {}
 
     public static boolean mayUse(ServerPlayer player, ServerLevel level, ChunkPos chunk) {
         return !OPAC || OpacClaims.mayUse(player, level, chunk);

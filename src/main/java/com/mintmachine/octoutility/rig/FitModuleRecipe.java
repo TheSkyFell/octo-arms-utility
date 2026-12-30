@@ -19,18 +19,23 @@ public class FitModuleRecipe extends CustomRecipe {
         super(category);
     }
 
-    /** What the grid holds: the Rig's slot, and whether this fits or takes off an Arm; null when it is no such recipe. */
-    record Match(int rigSlot, boolean fit) {
-    }
+    /**
+     * What the grid holds: the Rig's slot, and whether this fits or takes off an Arm; null when it is no such recipe.
+     */
+    record Match(int rigSlot, boolean fit) {}
 
     static Match match(CraftingInput input) {
         int rig = -1;
         int arms = 0;
         for (int i = 0; i < input.size(); i++) {
             ItemStack s = input.getItem(i);
-            if (s.isEmpty()) continue;
+            if (s.isEmpty()) {
+                continue;
+            }
             if (RigAccess.isRig(s)) {
-                if (rig >= 0) return null;
+                if (rig >= 0) {
+                    return null;
+                }
                 rig = i;
             } else if (s.is(OctoArmsUtility.SCHEMATIC_ARM.get())) {
                 arms++;
@@ -38,9 +43,13 @@ public class FitModuleRecipe extends CustomRecipe {
                 return null;
             }
         }
-        if (rig < 0 || arms > 1) return null;
+        if (rig < 0 || arms > 1) {
+            return null;
+        }
         boolean fitted = RigAccess.hasArm(input.getItem(rig));
-        if (arms == 1) return fitted ? null : new Match(rig, true);
+        if (arms == 1) {
+            return fitted ? null : new Match(rig, true);
+        }
         return fitted ? new Match(rig, false) : null;
     }
 
@@ -52,10 +61,15 @@ public class FitModuleRecipe extends CustomRecipe {
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         Match m = match(input);
-        if (m == null) return ItemStack.EMPTY;
+        if (m == null) {
+            return ItemStack.EMPTY;
+        }
         ItemStack out = input.getItem(m.rigSlot()).copyWithCount(1);
-        if (m.fit()) out.set(OctoArmsUtility.FITTED_ARM.get(), true);
-        else out.remove(OctoArmsUtility.FITTED_ARM.get());
+        if (m.fit()) {
+            out.set(OctoArmsUtility.FITTED_ARM.get(), true);
+        } else {
+            out.remove(OctoArmsUtility.FITTED_ARM.get());
+        }
         return out;
     }
 
@@ -63,7 +77,9 @@ public class FitModuleRecipe extends CustomRecipe {
     public NonNullList<ItemStack> getRemainingItems(CraftingInput input) {
         NonNullList<ItemStack> left = super.getRemainingItems(input);
         Match m = match(input);
-        if (m != null && !m.fit()) left.set(m.rigSlot(), new ItemStack(OctoArmsUtility.SCHEMATIC_ARM.get()));
+        if (m != null && !m.fit()) {
+            left.set(m.rigSlot(), new ItemStack(OctoArmsUtility.SCHEMATIC_ARM.get()));
+        }
         return left;
     }
 

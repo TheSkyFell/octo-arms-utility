@@ -30,7 +30,8 @@ import java.util.Set;
 /**
  * Where a Schematic Arm takes its blocks from, in order: the wearer's inventory (main slots and off hand, never armor),
  * then their backpacks (items in the {@code octo_arms_utility:backpacks} tag that hold an inventory: worn in an
- * accessory slot or the chest slot, or carried), then, if the server allows it, containers nearby that the wearer may use.
+ * accessory slot or the chest slot, or carried), then, if the server allows it, containers nearby that the wearer may
+ * use.
  */
 public final class Materials {
     public static final TagKey<Item> BACKPACKS = TagKey.create(Registries.ITEM, OctoArmsUtility.id("backpacks"));
@@ -51,7 +52,9 @@ public final class Materials {
         InvWrapper inv = new InvWrapper(player.getInventory());
         out.add(new RangedWrapper(inv, 0, 36));
         out.add(new RangedWrapper(inv, OFFHAND, OFFHAND + 1));
-        if (UtilityConfig.get(UtilityConfig.FROM_BACKPACKS)) out.addAll(backpacks(player));
+        if (UtilityConfig.get(UtilityConfig.FROM_BACKPACKS)) {
+            out.addAll(backpacks(player));
+        }
         out.addAll(containers);
         return new Materials(out, player.getAbilities().instabuild);
     }
@@ -64,9 +67,13 @@ public final class Materials {
         candidates.addAll(player.getInventory().items);
         candidates.add(player.getOffhandItem());
         for (ItemStack s : candidates) {
-            if (s.isEmpty() || !s.is(BACKPACKS) || !seen.add(s)) continue;
+            if (s.isEmpty() || !s.is(BACKPACKS) || !seen.add(s)) {
+                continue;
+            }
             IItemHandler h = s.getCapability(Capabilities.ItemHandler.ITEM);
-            if (h != null) out.add(h);
+            if (h != null) {
+                out.add(h);
+            }
         }
         return out;
     }
@@ -82,12 +89,19 @@ public final class Materials {
         for (int cx = cx0; cx <= cx1; cx++) {
             for (int cz = cz0; cz <= cz1; cz++) {
                 LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
-                if (chunk == null || !Claims.mayUse(player, level, new ChunkPos(cx, cz))) continue;
+                if (chunk == null || !Claims.mayUse(player, level, new ChunkPos(cx, cz))) {
+                    continue;
+                }
                 for (BlockEntity be : List.copyOf(chunk.getBlockEntities().values())) {
                     BlockPos pos = be.getBlockPos();
-                    if (pos.distSqr(at) > max || !level.mayInteract(player, pos)) continue;
-                    IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, be.getBlockState(), be, null);
-                    if (h != null) out.add(h);
+                    if (pos.distSqr(at) > max || !level.mayInteract(player, pos)) {
+                        continue;
+                    }
+                    IItemHandler h =
+                            level.getCapability(Capabilities.ItemHandler.BLOCK, pos, be.getBlockState(), be, null);
+                    if (h != null) {
+                        out.add(h);
+                    }
                 }
             }
         }
@@ -96,29 +110,45 @@ public final class Materials {
 
     /** Whether every stack of the requirement can be had right now (creative: always). */
     public boolean has(ItemRequirement requirement) {
-        if (free) return true;
+        if (free) {
+            return true;
+        }
         for (ItemRequirement.StackRequirement r : requirement.getRequiredItems()) {
-            if (!take(r, true)) return false;
+            if (!take(r, true)) {
+                return false;
+            }
         }
         return true;
     }
 
     /** The first stack of the requirement that cannot be had right now, or EMPTY. */
     public ItemStack firstMissing(ItemRequirement requirement) {
-        if (free) return ItemStack.EMPTY;
+        if (free) {
+            return ItemStack.EMPTY;
+        }
         for (ItemRequirement.StackRequirement r : requirement.getRequiredItems()) {
-            if (!take(r, true)) return r.stack;
+            if (!take(r, true)) {
+                return r.stack;
+            }
         }
         return ItemStack.EMPTY;
     }
 
-    /** Take what the requirement needs; returns the consumed stacks (for a refund), or null if something was missing. */
+    /**
+     * Take what the requirement needs; returns the consumed stacks (for a refund), or null if something was missing.
+     */
     public List<ItemStack> takeAll(ItemRequirement requirement) {
         List<ItemStack> taken = new ArrayList<>();
-        if (free) return taken;
-        if (!has(requirement)) return null;
+        if (free) {
+            return taken;
+        }
+        if (!has(requirement)) {
+            return null;
+        }
         for (ItemRequirement.StackRequirement r : requirement.getRequiredItems()) {
-            if (r.usage == ItemRequirement.ItemUseType.CONSUME) taken.add(r.stack.copy());
+            if (r.usage == ItemRequirement.ItemUseType.CONSUME) {
+                taken.add(r.stack.copy());
+            }
             take(r, false);
         }
         return taken;
@@ -130,9 +160,13 @@ public final class Materials {
         for (IItemHandler h : handlers) {
             for (int slot = 0; slot < h.getSlots() && n < cap; slot++) {
                 ItemStack s = h.getStackInSlot(slot);
-                if (!s.isEmpty() && r.matches(s)) n += s.getCount();
+                if (!s.isEmpty() && r.matches(s)) {
+                    n += s.getCount();
+                }
             }
-            if (n >= cap) break;
+            if (n >= cap) {
+                break;
+            }
         }
         return Math.min(n, cap);
     }
@@ -143,15 +177,21 @@ public final class Materials {
             for (IItemHandler h : handlers) {
                 for (int slot = 0; slot < h.getSlots(); slot++) {
                     ItemStack peek = h.extractItem(slot, 1, true);
-                    if (peek.isEmpty() || !r.matches(peek) || !peek.isDamageableItem()) continue;
+                    if (peek.isEmpty() || !r.matches(peek) || !peek.isDamageableItem()) {
+                        continue;
+                    }
                     if (!simulate) {
                         ItemStack tool = h.extractItem(slot, 1, false);
                         tool.setDamageValue(tool.getDamageValue() + 1);
                         if (tool.getDamageValue() < tool.getMaxDamage()) {
                             ItemStack rest = h.insertItem(slot, tool, false);
                             for (IItemHandler other : handlers) {
-                                if (rest.isEmpty()) break;
-                                for (int s2 = 0; s2 < other.getSlots() && !rest.isEmpty(); s2++) rest = other.insertItem(s2, rest, false);
+                                if (rest.isEmpty()) {
+                                    break;
+                                }
+                                for (int s2 = 0; s2 < other.getSlots() && !rest.isEmpty(); s2++) {
+                                    rest = other.insertItem(s2, rest, false);
+                                }
                             }
                         }
                     }
@@ -161,15 +201,23 @@ public final class Materials {
             return false;
         }
         int need = r.stack.getCount();
-        if (count(r, need) < need) return false;
-        if (simulate) return true;
+        if (count(r, need) < need) {
+            return false;
+        }
+        if (simulate) {
+            return true;
+        }
         for (IItemHandler h : handlers) {
             for (int slot = 0; slot < h.getSlots() && need > 0; slot++) {
                 ItemStack s = h.getStackInSlot(slot);
-                if (s.isEmpty() || !r.matches(s)) continue;
+                if (s.isEmpty() || !r.matches(s)) {
+                    continue;
+                }
                 need -= h.extractItem(slot, need, false).getCount();
             }
-            if (need <= 0) break;
+            if (need <= 0) {
+                break;
+            }
         }
         return true;
     }

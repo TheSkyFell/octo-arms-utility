@@ -14,18 +14,26 @@ import java.util.List;
 
 /**
  * Server to client, for the wearer's HUD: what the Schematic Arm is doing, blocks done of all, and the items most
- * short (one stack each, with how many are short in {@code missingCounts}; {@code missingKinds} counts all short kinds).
+ * short (one stack each, with how many are short in {@code missingCounts}; {@code missingKinds} counts all short
+ * kinds).
  */
-public record BuildStatusPayload(int state, int done, int total, List<ItemStack> missing, List<Integer> missingCounts,
-                                 int missingKinds) implements CustomPacketPayload {
+public record BuildStatusPayload(
+        int state, int done, int total, List<ItemStack> missing, List<Integer> missingCounts, int missingKinds)
+        implements CustomPacketPayload {
     public static final Type<BuildStatusPayload> TYPE = new Type<>(OctoArmsUtility.id("build_status"));
     public static final StreamCodec<RegistryFriendlyByteBuf, BuildStatusPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, BuildStatusPayload::state,
-            ByteBufCodecs.VAR_INT, BuildStatusPayload::done,
-            ByteBufCodecs.VAR_INT, BuildStatusPayload::total,
-            ItemStack.OPTIONAL_LIST_STREAM_CODEC, BuildStatusPayload::missing,
-            ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), BuildStatusPayload::missingCounts,
-            ByteBufCodecs.VAR_INT, BuildStatusPayload::missingKinds,
+            ByteBufCodecs.VAR_INT,
+            BuildStatusPayload::state,
+            ByteBufCodecs.VAR_INT,
+            BuildStatusPayload::done,
+            ByteBufCodecs.VAR_INT,
+            BuildStatusPayload::total,
+            ItemStack.OPTIONAL_LIST_STREAM_CODEC,
+            BuildStatusPayload::missing,
+            ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()),
+            BuildStatusPayload::missingCounts,
+            ByteBufCodecs.VAR_INT,
+            BuildStatusPayload::missingKinds,
             BuildStatusPayload::new);
 
     public static BuildStatusPayload off() {

@@ -31,13 +31,19 @@ import java.util.List;
 @Mod(value = OctoArmsUtility.MOD_ID, dist = Dist.CLIENT)
 public final class UtilityClient {
     /** Ctrl + B by default (free in Create: Mint & Machine). */
-    public static final KeyMapping BUILD = new KeyMapping("key.octo_arms_utility.build", KeyConflictContext.IN_GAME, KeyModifier.CONTROL,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.octo_arms_utility");
+    public static final KeyMapping BUILD = new KeyMapping(
+            "key.octo_arms_utility.build",
+            KeyConflictContext.IN_GAME,
+            KeyModifier.CONTROL,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_B,
+            "key.categories.octo_arms_utility");
 
     public UtilityClient(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, LetGo.SPEC);
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(BUILD));
-        modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(OctoArmsUtility.id("build_status"), BuildHud::render));
+        modBus.addListener(
+                (RegisterGuiLayersEvent e) -> e.registerAboveAll(OctoArmsUtility.id("build_status"), BuildHud::render));
         NeoForge.EVENT_BUS.addListener(UtilityClient::clientTick);
         NeoForge.EVENT_BUS.addListener(UtilityClient::tooltip);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> BuildHud.reset());
@@ -46,7 +52,9 @@ public final class UtilityClient {
     private static void clientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         while (BUILD.consumeClick()) {
-            if (mc.player != null && mc.screen == null) PacketDistributor.sendToServer(new ToggleBuildPayload());
+            if (mc.player != null && mc.screen == null) {
+                PacketDistributor.sendToServer(new ToggleBuildPayload());
+            }
         }
     }
 
@@ -54,11 +62,14 @@ public final class UtilityClient {
         ItemStack stack = event.getItemStack();
         List<Component> lines = event.getToolTip();
         if (stack.is(OctoArmsUtility.SCHEMATIC_ARM.get())) {
-            lines.add(Component.translatable("item.octo_arms_utility.schematic_arm.tooltip.fit").withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable("item.octo_arms_utility.schematic_arm.tooltip.use", BUILD.getTranslatedKeyMessage())
+            lines.add(Component.translatable("item.octo_arms_utility.schematic_arm.tooltip.fit")
+                    .withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable(
+                            "item.octo_arms_utility.schematic_arm.tooltip.use", BUILD.getTranslatedKeyMessage())
                     .withStyle(ChatFormatting.GRAY));
         } else if (RigAccess.hasArm(stack)) {
-            lines.add(Component.translatable("item.octo_arms_utility.rig.fitted").withStyle(ChatFormatting.GOLD));
+            lines.add(
+                    Component.translatable("item.octo_arms_utility.rig.fitted").withStyle(ChatFormatting.GOLD));
         }
     }
 }

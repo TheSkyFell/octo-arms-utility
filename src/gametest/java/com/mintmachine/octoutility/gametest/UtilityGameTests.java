@@ -24,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -58,8 +59,7 @@ import java.util.UUID;
 public final class UtilityGameTests {
     private static final String OWNER = "oau-test";
 
-    private UtilityGameTests() {
-    }
+    private UtilityGameTests() {}
 
     private static Item item(String id) {
         return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
@@ -68,18 +68,20 @@ public final class UtilityGameTests {
     /** A survival player in the test's level (the vanilla mock player is creative, and creative Rigs need no Air). */
     private static ServerPlayer survivalPlayer(GameTestHelper helper, BlockPos relative) {
         ServerLevel level = helper.getLevel();
-        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "oau-test-player"), false);
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation()) {
-            @Override
-            public boolean isSpectator() {
-                return false;
-            }
+        CommonListenerCookie cookie =
+                CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "oau-test-player"), false);
+        ServerPlayer player =
+                new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation()) {
+                    @Override
+                    public boolean isSpectator() {
+                        return false;
+                    }
 
-            @Override
-            public boolean isCreative() {
-                return false;
-            }
-        };
+                    @Override
+                    public boolean isCreative() {
+                        return false;
+                    }
+                };
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         // As if the client had the same mods: Curios and this mod send it payloads
@@ -131,7 +133,8 @@ public final class UtilityGameTests {
         // A full Rig takes nothing
         RigAccess.worn(player).set(AllDataComponents.BACKTANK_AIR, BacktankUtil.maxAir(RigAccess.worn(player)));
         oneSecondOfRefill(player);
-        helper.assertTrue(BacktankUtil.getAir(player.getItemBySlot(EquipmentSlot.CHEST)) == 490, "a full Rig takes no Air");
+        helper.assertTrue(
+                BacktankUtil.getAir(player.getItemBySlot(EquipmentSlot.CHEST)) == 490, "a full Rig takes no Air");
         leave(helper, player);
         helper.succeed();
     }
@@ -152,7 +155,12 @@ public final class UtilityGameTests {
         CuriosApi.getCuriosInventory(player).orElseThrow().setEquippedCurio("back", 0, backpack);
         player.setItemSlot(EquipmentSlot.CHEST, withAir("tentaworks:copper_tentacle_rig", 0));
         // Sophisticated Air Tank sets the upgrade's capacity from the backpack on the backpack's tick
-        ItemStack worn = CuriosApi.getCuriosInventory(player).orElseThrow().getStacksHandler("back").orElseThrow().getStacks().getStackInSlot(0);
+        ItemStack worn = CuriosApi.getCuriosInventory(player)
+                .orElseThrow()
+                .getStacksHandler("back")
+                .orElseThrow()
+                .getStacks()
+                .getStackInSlot(0);
         int before = airInUpgrade(worn);
         helper.assertTrue(before == 300, "the upgrade holds 300, got " + before);
         List<ItemStack> sources = BacktankUtil.getAllWithAir(player);
@@ -178,14 +186,16 @@ public final class UtilityGameTests {
         ItemStack rig = withAir("tentaworks:netherite_tentacle_rig", 123);
         ItemStack arm = new ItemStack(OctoArmsUtility.SCHEMATIC_ARM.get());
         CraftingInput fit = CraftingInput.of(2, 1, List.of(rig, arm));
-        Optional<RecipeHolder<CraftingRecipe>> r = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, fit, level);
+        Optional<RecipeHolder<CraftingRecipe>> r =
+                level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, fit, level);
         helper.assertTrue(r.isPresent(), "Rig + Schematic Arm is a recipe");
         ItemStack fitted = r.get().value().assemble(fit, level.registryAccess());
         helper.assertTrue(RigAccess.hasArm(fitted), "the result has the Arm");
         helper.assertTrue(BacktankUtil.getAir(fitted) == 123, "Air stays with the Rig");
 
         CraftingInput off = CraftingInput.of(1, 1, List.of(fitted));
-        Optional<RecipeHolder<CraftingRecipe>> r2 = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, off, level);
+        Optional<RecipeHolder<CraftingRecipe>> r2 =
+                level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, off, level);
         helper.assertTrue(r2.isPresent(), "a fitted Rig alone is a recipe");
         ItemStack bare = r2.get().value().assemble(off, level.registryAccess());
         helper.assertTrue(RigAccess.isRig(bare) && !RigAccess.hasArm(bare), "the Arm comes off");
@@ -193,7 +203,11 @@ public final class UtilityGameTests {
         helper.assertTrue(left.get(0).is(OctoArmsUtility.SCHEMATIC_ARM.get()), "the Arm stays in the grid");
 
         CraftingInput two = CraftingInput.of(2, 1, List.of(fitted, arm));
-        helper.assertTrue(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, two, level).isEmpty(), "no second Arm");
+        helper.assertTrue(
+                level.getRecipeManager()
+                        .getRecipeFor(RecipeType.CRAFTING, two, level)
+                        .isEmpty(),
+                "no second Arm");
         helper.succeed();
     }
 
@@ -202,7 +216,11 @@ public final class UtilityGameTests {
         ServerLevel level = helper.getLevel();
         // The schematic: a 3x1x3 stone floor at y=1 (relative), a torch on its middle, an oak door on one corner
         BlockPos origin = helper.absolutePos(new BlockPos(3, 1, 3));
-        for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) level.setBlock(origin.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);
+        for (int x = 0; x < 3; x++) {
+            for (int z = 0; z < 3; z++) {
+                level.setBlock(origin.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);
+            }
+        }
         level.setBlock(origin.offset(1, 1, 1), Blocks.TORCH.defaultBlockState(), 3);
         BlockState door = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
         level.setBlock(origin.offset(0, 1, 0), door, 3);
@@ -212,7 +230,13 @@ public final class UtilityGameTests {
         Path dir = CreatePaths.UPLOADED_SCHEMATICS_DIR.resolve(OWNER);
         Files.createDirectories(dir);
         NbtIo.writeCompressed(template.save(new CompoundTag()), dir.resolve("oau_test.nbt"));
-        for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) for (int z = 0; z < 3; z++) level.setBlock(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+        for (int x = 0; x < 3; x++) {
+            for (int y = 0; y < 3; y++) {
+                for (int z = 0; z < 3; z++) {
+                    level.setBlock(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
 
         ItemStack schematic = SchematicItem.create(level, "oau_test.nbt", OWNER);
         schematic.set(AllDataComponents.SCHEMATIC_DEPLOYED, true);
@@ -222,23 +246,32 @@ public final class UtilityGameTests {
         ItemStack rig = withAir("tentaworks:copper_tentacle_rig", 100);
         rig.set(OctoArmsUtility.FITTED_ARM.get(), true);
         player.setItemSlot(EquipmentSlot.CHEST, rig);
-        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, schematic);
+        player.setItemInHand(InteractionHand.MAIN_HAND, schematic);
         player.getInventory().add(new ItemStack(Items.STONE, 9));
         player.getInventory().add(new ItemStack(Items.TORCH, 1));
         player.getInventory().add(new ItemStack(Items.OAK_DOOR, 1));
 
         Builder.toggle(player);
         // 11 blocks, one every 4 ticks by default; a few spare steps
-        for (int i = 0; i < 11 * 4 + 40; i++) Builder.tick(player);
+        for (int i = 0; i < 11 * 4 + 40; i++) {
+            Builder.tick(player);
+        }
 
-        for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) {
-            helper.assertTrue(level.getBlockState(origin.offset(x, 0, z)).is(Blocks.STONE), "stone at " + x + ",0," + z);
+        for (int x = 0; x < 3; x++) {
+            for (int z = 0; z < 3; z++) {
+                helper.assertTrue(
+                        level.getBlockState(origin.offset(x, 0, z)).is(Blocks.STONE), "stone at " + x + ",0," + z);
+            }
         }
         helper.assertTrue(level.getBlockState(origin.offset(1, 1, 1)).is(Blocks.TORCH), "the torch, after the floor");
         BlockState lower = level.getBlockState(origin.offset(0, 1, 0));
         BlockState upper = level.getBlockState(origin.offset(0, 2, 0));
-        helper.assertTrue(lower.is(Blocks.OAK_DOOR) && lower.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER, "the door's lower half, got " + lower);
-        helper.assertTrue(upper.is(Blocks.OAK_DOOR) && upper.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER, "the door's upper half, got " + upper);
+        helper.assertTrue(
+                lower.is(Blocks.OAK_DOOR) && lower.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER,
+                "the door's lower half, got " + lower);
+        helper.assertTrue(
+                upper.is(Blocks.OAK_DOOR) && upper.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER,
+                "the door's upper half, got " + upper);
         helper.assertTrue(player.getInventory().countItem(Items.STONE) == 0, "the stone was used");
         helper.assertTrue(player.getInventory().countItem(Items.TORCH) == 0, "the torch was used");
         helper.assertTrue(player.getInventory().countItem(Items.OAK_DOOR) == 0, "the door was used");
@@ -269,15 +302,20 @@ public final class UtilityGameTests {
         ItemStack rig = withAir("tentaworks:copper_tentacle_rig", 100);
         rig.set(OctoArmsUtility.FITTED_ARM.get(), true);
         player.setItemSlot(EquipmentSlot.CHEST, rig);
-        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, schematic);
+        player.setItemInHand(InteractionHand.MAIN_HAND, schematic);
 
         Builder.toggle(player);
-        for (int i = 0; i < 40; i++) Builder.tick(player);
+        for (int i = 0; i < 40; i++) {
+            Builder.tick(player);
+        }
         helper.assertTrue(level.getBlockState(origin).isAir(), "no planks yet: nothing placed without items");
         player.getInventory().add(new ItemStack(Items.OAK_PLANKS, 5));
-        for (int i = 0; i < 60; i++) Builder.tick(player);
+        for (int i = 0; i < 60; i++) {
+            Builder.tick(player);
+        }
         helper.assertTrue(level.getBlockState(origin).is(Blocks.OAK_PLANKS), "placed once the planks came");
-        helper.assertTrue(level.getBlockState(origin.east()).is(Blocks.COBBLESTONE), "the cobblestone in the way stays");
+        helper.assertTrue(
+                level.getBlockState(origin.east()).is(Blocks.COBBLESTONE), "the cobblestone in the way stays");
         helper.assertTrue(player.getInventory().countItem(Items.OAK_PLANKS) == 4, "one plank used");
         leave(helper, player);
         helper.succeed();

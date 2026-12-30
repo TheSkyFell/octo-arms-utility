@@ -39,18 +39,23 @@ class DataFilesTest {
     void everyTextKeyInTheCodeHasEnglishText() throws IOException {
         JsonObject lang = read("assets/octo_arms_utility/lang/en_us.json");
         Set<String> used = new TreeSet<>();
-        Pattern key = Pattern.compile("\"((?:item\\.|key\\.)?octo_arms_utility[a-z_.]*|key\\.categories\\.octo_arms_utility)\"");
+        Pattern key = Pattern.compile(
+                "\"((?:item\\.|key\\.)?octo_arms_utility[a-z_.]*|key\\.categories\\.octo_arms_utility)\"");
         try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
             for (Path p : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".java"))::iterator) {
                 Matcher m = key.matcher(Files.readString(p));
                 while (m.find()) {
                     String k = m.group(1);
-                    if (k.endsWith(".")) continue; // a prefix the code adds to
+                    if (k.endsWith(".")) {
+                        continue;
+                    } // a prefix the code adds to
                     used.add(k);
                 }
             }
         }
-        for (BuildState s : BuildState.values()) used.add(s.key());
+        for (BuildState s : BuildState.values()) {
+            used.add(s.key());
+        }
         used.remove("octo_arms_utility"); // the mod id itself
         Set<String> missing = new TreeSet<>(used);
         missing.removeIf(lang::has);
@@ -61,8 +66,12 @@ class DataFilesTest {
     @Test
     void theArmRecipeAndTheFittingRecipe() throws IOException {
         JsonObject arm = read("data/octo_arms_utility/recipe/schematic_arm.json");
-        assertEquals("octo_arms_utility:schematic_arm", arm.getAsJsonObject("result").get("id").getAsString());
-        for (String row : new String[] {" S ", "PAP", " C "}) assertTrue(arm.getAsJsonArray("pattern").toString().contains(row));
+        assertEquals(
+                "octo_arms_utility:schematic_arm",
+                arm.getAsJsonObject("result").get("id").getAsString());
+        for (String row : new String[] {" S ", "PAP", " C "}) {
+            assertTrue(arm.getAsJsonArray("pattern").toString().contains(row));
+        }
         JsonObject fit = read("data/octo_arms_utility/recipe/fit_module.json");
         assertEquals("octo_arms_utility:fit_module", fit.get("type").getAsString());
     }
@@ -72,15 +81,23 @@ class DataFilesTest {
         JsonObject tag = read("data/octo_arms_utility/tags/item/backpacks.json");
         assertFalse(tag.get("replace").getAsBoolean());
         for (JsonElement e : tag.getAsJsonArray("values")) {
-            assertFalse(e.getAsJsonObject().get("required").getAsBoolean(), "a missing backpack mod must not break the tag: " + e);
+            assertFalse(
+                    e.getAsJsonObject().get("required").getAsBoolean(),
+                    "a missing backpack mod must not break the tag: " + e);
         }
     }
 
     @Test
     void otherModsFlightGearIsOptional() throws IOException {
-        for (JsonElement e : read("data/octo_arms_utility/tags/item/flight_gear.json").getAsJsonArray("values")) {
-            if (e.isJsonPrimitive()) assertEquals("minecraft:elytra", e.getAsString());
-            else assertFalse(e.getAsJsonObject().get("required").getAsBoolean(), "a missing mod must not break the tag: " + e);
+        for (JsonElement e :
+                read("data/octo_arms_utility/tags/item/flight_gear.json").getAsJsonArray("values")) {
+            if (e.isJsonPrimitive()) {
+                assertEquals("minecraft:elytra", e.getAsString());
+            } else {
+                assertFalse(
+                        e.getAsJsonObject().get("required").getAsBoolean(),
+                        "a missing mod must not break the tag: " + e);
+            }
         }
     }
 
@@ -89,13 +106,17 @@ class DataFilesTest {
         String toml = Files.readString(Path.of("src/main/templates/META-INF/neoforge.mods.toml"));
         assertTrue(toml.contains("file=\"META-INF/accesstransformer.cfg\""));
         String at = Files.readString(Path.of("src/main/resources/META-INF/accesstransformer.cfg"));
-        assertTrue(at.contains("public net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate palettes"));
+        assertTrue(at.contains(
+                "public net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate palettes"));
     }
 
     @Test
     void theItemHasAModelAndATexture() throws IOException {
         JsonObject model = read("assets/octo_arms_utility/models/item/schematic_arm.json");
-        assertEquals("octo_arms_utility:item/schematic_arm", model.getAsJsonObject("textures").get("layer0").getAsString());
-        assertNotNull(DataFilesTest.class.getResourceAsStream("/assets/octo_arms_utility/textures/item/schematic_arm.png"));
+        assertEquals(
+                "octo_arms_utility:item/schematic_arm",
+                model.getAsJsonObject("textures").get("layer0").getAsString());
+        assertNotNull(
+                DataFilesTest.class.getResourceAsStream("/assets/octo_arms_utility/textures/item/schematic_arm.png"));
     }
 }

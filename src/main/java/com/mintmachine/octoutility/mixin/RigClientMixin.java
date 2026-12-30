@@ -15,10 +15,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class RigClientMixin {
     @Shadow
     private static RigState state;
+
     @Shadow
     private static int ticks;
+
     @Shadow
     private static int lastPress;
+
     @Shadow
     private static int activatedAt;
 
@@ -29,7 +32,8 @@ abstract class RigClientMixin {
 
     /** The key, or a double jump while the arms hold the player. */
     @Inject(method = "toggle", at = @At("HEAD"), cancellable = true)
-    private static void octoArmsUtility$letGo(LocalPlayer player, RigSettings settings, CallbackInfoReturnable<Boolean> cir) {
+    private static void octoArmsUtility$letGo(
+            LocalPlayer player, RigSettings settings, CallbackInfoReturnable<Boolean> cir) {
         if (LetGo.now(state, player)) {
             setState(player, RigState.STOWED);
             cir.setReturnValue(true);
@@ -38,10 +42,17 @@ abstract class RigClientMixin {
 
     /** Octo Arms doesn't look at double jumps while it sets the player down or has lost its hold. */
     @Inject(method = "onJumpPress", at = @At("HEAD"), cancellable = true)
-    private static void octoArmsUtility$letGoOnDoubleJump(LocalPlayer player, RigSettings settings, CallbackInfoReturnable<Boolean> cir) {
-        if (state != RigState.SETTING_DOWN && state != RigState.FALLING) return;
-        if (ticks - lastPress > 7) return; // RigClient.DOUBLE_JUMP_TICKS
-        if (player.getAbilities().mayfly && ticks - activatedAt <= 7) return; // creative: Octo Arms starts to fly
+    private static void octoArmsUtility$letGoOnDoubleJump(
+            LocalPlayer player, RigSettings settings, CallbackInfoReturnable<Boolean> cir) {
+        if (state != RigState.SETTING_DOWN && state != RigState.FALLING) {
+            return;
+        }
+        if (ticks - lastPress > 7) {
+            return;
+        } // RigClient.DOUBLE_JUMP_TICKS
+        if (player.getAbilities().mayfly && ticks - activatedAt <= 7) {
+            return;
+        } // creative: Octo Arms starts to fly
         if (LetGo.now(state, player)) {
             lastPress = -100;
             setState(player, RigState.STOWED);

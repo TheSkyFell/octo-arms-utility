@@ -14,8 +14,7 @@ import net.minecraft.world.item.ItemStack;
 public final class BuildHud {
     private static BuildStatusPayload status = BuildStatusPayload.off();
 
-    private BuildHud() {
-    }
+    private BuildHud() {}
 
     public static void receive(BuildStatusPayload payload) {
         status = payload;
@@ -29,22 +28,35 @@ public final class BuildHud {
         BuildStatusPayload s = status;
         BuildState state = BuildState.of(s.state());
         Minecraft mc = Minecraft.getInstance();
-        if (state == BuildState.OFF || mc.options.hideGui || mc.player == null) return;
+        if (state == BuildState.OFF || mc.options.hideGui || mc.player == null) {
+            return;
+        }
         Font font = mc.font;
         int x = 6;
         int y = 6;
-        Component title = Component.translatable("octo_arms_utility.hud.title", s.done(), s.total()).withStyle(ChatFormatting.GOLD);
+        Component title = Component.translatable("octo_arms_utility.hud.title", s.done(), s.total())
+                .withStyle(ChatFormatting.GOLD);
         g.drawString(font, title, x, y, 0xFFFFFF, true);
         y += 11;
-        ChatFormatting colour = switch (state) {
-            case BUILDING, DONE -> ChatFormatting.GREEN;
-            case OUT_OF_REACH, WAITING, HOLD_SCHEMATIC -> ChatFormatting.YELLOW;
-            default -> ChatFormatting.RED;
-        };
+        ChatFormatting colour =
+                switch (state) {
+                    case BUILDING, DONE -> ChatFormatting.GREEN;
+                    case OUT_OF_REACH, WAITING, HOLD_SCHEMATIC -> ChatFormatting.YELLOW;
+                    default -> ChatFormatting.RED;
+                };
         g.drawString(font, Component.translatable(state.key()).withStyle(colour), x, y, 0xFFFFFF, true);
         y += 11;
-        if (s.missing().isEmpty()) return;
-        g.drawString(font, Component.translatable("octo_arms_utility.hud.missing", s.missingKinds()).withStyle(ChatFormatting.GRAY), x, y, 0xFFFFFF, true);
+        if (s.missing().isEmpty()) {
+            return;
+        }
+        g.drawString(
+                font,
+                Component.translatable("octo_arms_utility.hud.missing", s.missingKinds())
+                        .withStyle(ChatFormatting.GRAY),
+                x,
+                y,
+                0xFFFFFF,
+                true);
         y += 10;
         int ix = x;
         for (int i = 0; i < s.missing().size(); i++) {
