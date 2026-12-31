@@ -4,6 +4,8 @@
     "minecraft:elytra",
     { "id": "#create_sa:jetpack", "required": false },
     { "id": "create_nj:netherite_jetpack_chestplate", "required": false },
+    { "id": "create_jetpack:jetpack", "required": false },
+    { "id": "create_jetpack:netherite_jetpack", "required": false },
     { "id": "cataclysm:ignitium_elytra_chestplate", "required": false },
     { "id": "estrogen:moth_elytra", "required": false },
     { "id": "thaumaturge:thaumostatic_harness", "required": false }

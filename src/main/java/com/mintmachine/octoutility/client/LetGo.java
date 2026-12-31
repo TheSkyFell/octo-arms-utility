@@ -2,8 +2,10 @@ package com.mintmachine.octoutility.client;
 
 import com.mintmachine.octoutility.OctoArmsUtility;
 import com.mintmachine.octoutility.compat.WornItems;
+import com.simibubi.create.content.equipment.armor.BacktankUtil;
 import dev.tentaworks.rig.RigState;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -21,6 +23,9 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 public final class LetGo {
     /** Worn items that can catch a fall: jetpacks, elytras. */
     public static final TagKey<Item> FLIGHT_GEAR = TagKey.create(Registries.ITEM, OctoArmsUtility.id("flight_gear"));
+    /** Create's backtanks, and Create Jetpack's jetpacks. */
+    private static final TagKey<Item> RUNS_ON_AIR = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath("create", "pressurized_air_sources"));
 
     public enum Mode {
         WITH_FLIGHT_GEAR,
@@ -35,7 +40,7 @@ public final class LetGo {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         MODE = b.comment(
                         "Turning the Rig off in midair.",
-                        "WITH_FLIGHT_GEAR: the arms let go at once if you wear a jetpack with fuel or an elytra;"
+                        "WITH_FLIGHT_GEAR: the arms let go at once if you wear a jetpack with fuel or air, or an elytra;"
                                 + " otherwise they set you down, and turning the Rig off again lets go",
                         "ALWAYS: they let go at once, whatever you wear",
                         "NEVER: Octo Arms' own way, they always set you down first")
@@ -72,12 +77,15 @@ public final class LetGo {
         return false;
     }
 
-    /** Flight gear that isn't worn out, with something in each of its tanks if it has any. */
+    /** Flight gear that isn't worn out, with air left if it runs on air, and something in each of its tanks if any. */
     private static boolean ready(ItemStack stack) {
         if (stack.isEmpty() || !stack.is(FLIGHT_GEAR)) {
             return false;
         }
         if (stack.isDamageableItem() && stack.getDamageValue() >= stack.getMaxDamage() - 1) {
+            return false;
+        }
+        if (stack.is(RUNS_ON_AIR) && BacktankUtil.getAir(stack) <= 0) {
             return false;
         }
         IFluidHandlerItem tanks = stack.getCapability(Capabilities.FluidHandler.ITEM);
